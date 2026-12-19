@@ -112,7 +112,7 @@ export interface VideoItem {
   title: string;
   description: string;
   duration: string;
-  videoUrl: string; // YouTube link in any format; '' shows the thumbnail as "coming soon"
+  videoUrl: string;
   thumbnailUrl: string;
   category: 'documentary' | 'interview' | 'workshop' | 'impact';
   date: string;
@@ -135,6 +135,8 @@ export interface Product {
   images: string[];
   badge?: string;
   contents?: string[];
+  lifespan?: string;
+  benefit?: string;
 }
 
 export interface TrainingProgram {
@@ -188,7 +190,7 @@ export interface ResourceItem {
   date: string;
   readTime?: string;
   fileSize: string;
-  fileFormat: string;
+  fileFormat?: string;
   downloadUrl?: string;
   language: string;
   topics: string[];
@@ -209,10 +211,13 @@ export interface EventItem {
   title: string;
   type: 'Workshop' | 'Fellowship Camp' | 'Webinar' | 'Awareness Drive' | 'Fundraiser';
   date: string;
+  /** ISO date (YYYY-MM-DD); present on events created from the admin dashboard */
+  eventDate?: string;
   time: string;
   location: string;
   isVirtual: boolean;
   registrationOpen: boolean;
+  totalSeats: number;
   seatsLeft?: number;
   eligibility: string;
   description: string;
@@ -271,4 +276,9 @@ export interface TransparencyDoc {
   fileSize: string;
   fileUrl: string;
   verifiedDate: string;
+}
+
+export interface SocialMedia {
+  id: string;
+  url: string;
 }

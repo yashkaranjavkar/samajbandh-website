@@ -15,11 +15,11 @@ const MAP_PINS: {
   lng: number;
   variant: 'default' | 'hub' | 'tribal';
 }[] = [
-  { id: 'loc-nandurbar', label: 'Nandurbar', district: 'Nandurbar', lat: 21.3700, lng: 74.2400, variant: 'default' },
+  // { id: 'loc-nandurbar', label: 'Nandurbar', district: 'Nandurbar', lat: 21.3700, lng: 74.2400, variant: 'default' },
   { id: 'loc-nashik', label: 'Nashik', district: 'Nashik', lat: 19.9975, lng: 73.7898, variant: 'default' },
   { id: 'loc-pune', label: 'Pune (HQ & Hub)', district: 'Pune', lat: 18.5204, lng: 73.8567, variant: 'hub' },
-  { id: 'loc-satara', label: 'Satara', district: 'Satara', lat: 17.6805, lng: 74.0183, variant: 'default' },
-  { id: 'loc-solapur', label: 'Solapur', district: 'Solapur', lat: 17.6599, lng: 75.9064, variant: 'default' },
+  // { id: 'loc-satara', label: 'Satara', district: 'Satara', lat: 17.6805, lng: 74.0183, variant: 'default' },
+  // { id: 'loc-solapur', label: 'Solapur', district: 'Solapur', lat: 17.6599, lng: 75.9064, variant: 'default' },
   { id: 'loc-gadchiroli', label: 'Gadchiroli (Kurma Sudhar)', district: 'Garhchiroli', lat: 20.1849, lng: 80.0030, variant: 'tribal' }
 ];
 
@@ -40,32 +40,67 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
     if (loc) setSelectedLocation(loc);
   };
 
+  // const mapLegend = (
+  //   <div className="flex flex-wrap sm:flex-col sm:items-end gap-x-4 gap-y-1 text-[10px] sm:text-[11px] text-slate-400">
+  //     <span className="flex items-center gap-1.5 font-medium">
+  //       <span className="w-2 h-2 rounded-full bg-[#C85A32]"></span>
+  //       Active Intervention Hubs
+  //     </span>
+  //     <span className="flex items-center gap-1.5 font-medium">
+  //       <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+  //       Central Master Training Hub
+  //     </span>
+  //     <span className="font-semibold text-emerald-400">15 Production Units Across 120 Villages</span>
+  //   </div>
+  // );
   const mapLegend = (
-    <div className="flex flex-wrap sm:flex-col sm:items-end gap-x-4 gap-y-1 text-[10px] sm:text-[11px] text-slate-400">
-      <span className="flex items-center gap-1.5 font-medium">
-        <span className="w-2 h-2 rounded-full bg-[#C85A32]"></span>
+    <div className="flex flex-col items-start gap-y-1 text-[10px] sm:text-[11px] text-slate-400">
+      <span className="flex items-center gap-1.5 font-medium whitespace-nowrap">
+        <span className="w-2 h-2 rounded-full bg-[#C85A32] shrink-0"></span>
         Active Intervention Hubs
       </span>
-      <span className="flex items-center gap-1.5 font-medium">
-        <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+
+      <span className="flex items-center gap-1.5 font-medium whitespace-nowrap">
+        <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
         Central Master Training Hub
       </span>
-      <span className="font-semibold text-emerald-400">15 Production Units Across 120 Villages</span>
+
+      <span className="font-semibold text-emerald-400 whitespace-nowrap">
+        15 Production Units Across 120 Villages
+      </span>
     </div>
   );
 
   // District Quick Select Pills
+  // const districtButtons = (
+  //   <div className="flex flex-wrap sm:justify-end gap-2">
+  //     {LOCATIONS_DATA.map((loc) => (
+  //       <button
+  //         key={loc.id}
+  //         onClick={() => setSelectedLocation(loc)}
+  //         className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all uppercase tracking-wider ${
+  //           selectedLocation.id === loc.id
+  //             ? 'bg-white text-slate-950 shadow-md'
+  //             : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+  //         }`}
+  //       >
+  //         {loc.district}
+  //       </button>
+  //     ))}
+  //   </div>
+  // );
   const districtButtons = (
-    <div className="flex flex-wrap sm:justify-end gap-2">
+    <div className="flex flex-wrap justify-center gap-2">
       {LOCATIONS_DATA.map((loc) => (
         <button
           key={loc.id}
           onClick={() => setSelectedLocation(loc)}
-          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all uppercase tracking-wider ${
-            selectedLocation.id === loc.id
-              ? 'bg-white text-slate-950 shadow-md'
-              : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-          }`}
+          className={`px-4 py-2 rounded-xl text-[11px] font-bold
+            transition-all uppercase tracking-wider ${
+                selectedLocation.id === loc.id
+                  ? 'bg-white text-slate-950 shadow-md'
+                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+            }`}
         >
           {loc.district}
         </button>
@@ -188,7 +223,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
 
               {/* Legend & district buttons sit in the map's empty south-east corner on larger screens */}
               <div className="hidden sm:flex absolute right-0 bottom-0 max-w-[46%] flex-col items-end gap-3 z-10">
-                {districtButtons}
+                {/* {districtButtons} */}
                 {mapLegend}
               </div>
             </div>
@@ -197,8 +232,22 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           {/* Below the map on phones, where the corner is too small */}
           <div className="sm:hidden space-y-3">
             {mapLegend}
-            {districtButtons}
+            {/* {districtButtons} */}
           </div>
+          {/* District selector and legend below the map on all screen sizes */}
+            <div className="mt-5 w-full space-y-4">
+              {/* District names */}
+              <div className="flex justify-center">
+                {districtButtons}
+              </div>
+
+              {/* Map legend and supporting information */}
+              {/* <div className="flex justify-center">
+                <div className="max-w-full">
+                  {mapLegend}
+                </div>
+              </div> */}
+            </div>
         </div>
 
         {/* Right: Detailed Location & Program Card */}

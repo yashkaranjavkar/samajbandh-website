@@ -411,6 +411,9 @@ export const PRODUCTS_DATA: Product[] = [
     category: 'cloth-pads',
     price: 380,
     sponsorPrice: 380,
+    // Hero stat tiles on /products-services, written as "Big value|Small label"
+    lifespan: '3+ Years|Life Span (100+ Washes)',
+    benefit: '₹4,500+|Saved per menstruator',
     description: 'Designed in rural Maharashtra by women artisans, the Asha Comfort Pack contains 4 premium multi-layered reusable pads (2 Regular Flow + 2 Heavy Flow/Night) with leak-proof breathable wings and stainless nickel-free snap buttons. Crafted from 100% unbleached skin-friendly flannel cotton that prevents rashes, chafing, and unpleasant plastic odor.',
     impactStatement: 'Purchasing 1 pack prevents ~480 single-use non-biodegradable plastic pads from entering landfills and supports 2 hours of fair-wage stitching for rural women tailors.',
     features: [
@@ -750,6 +753,7 @@ export const EVENTS_DATA: EventItem[] = [
     location: 'Samajbandh Central Training Center, Pune',
     isVirtual: false,
     registrationOpen: true,
+    totalSeats: 24,
     seatsLeft: 24,
     eligibility: 'Passionate youth aged 20-30 residing in Maharashtra, committed to rural health',
     description: 'An interactive immersion camp for shortlisted applicants to experience our experiential training methodology, interact with existing fellows, and finalize selection for the 2026-27 cohort.',
@@ -764,6 +768,7 @@ export const EVENTS_DATA: EventItem[] = [
     location: 'Virtual (Zoom Live Stream)',
     isVirtual: true,
     registrationOpen: true,
+    totalSeats: 500,
     eligibility: 'Open to educators, NGO heads, researchers, and public health advocates',
     description: 'A panel discussion featuring public health specialists, adolescent psychologists, and school principals discussing pragmatic solutions to end menstrual absenteeism.',
     image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=800&auto=format&fit=crop'
@@ -777,6 +782,7 @@ export const EVENTS_DATA: EventItem[] = [
     location: 'Gadchiroli & Nandurbar Cluster Centres',
     isVirtual: false,
     registrationOpen: true,
+    totalSeats: 50,
     seatsLeft: 50,
     eligibility: 'Volunteers, doctors, nurses, and student ambassadors',
     description: 'A multi-village celebration of Menstrual Hygiene Day featuring free health checkups, pad distribution, street plays, and felicitations of village health champions.',
@@ -1277,5 +1283,339 @@ export const VIDEOS_DATA: VideoItem[] = [
     thumbnailUrl: '/images/kurma/kurma-hut-entrance.jpg',
     category: 'documentary',
     date: '2025'
+  }
+];
+
+// ---------------------------------------------------------------------------
+// Site-wide contact, social and donation settings
+// (values taken from what was previously hard-coded in Footer / AboutPage)
+// ---------------------------------------------------------------------------
+
+// TODO: replace with the real payment-gateway link (Razorpay / UPI / etc.).
+// Until then the Donate buttons open the on-site donate section.
+export const DONATION_PAYMENT_URL = '/get-involved#donate';
+
+export const CONTACTS_INFO = {
+  address: 'Samajbandh Central Office, Pune, Maharashtra 411030',
+  contact_number: '+91 98765 43210',
+  mail_id: 'contact@samajbandh.org',
+};
+
+// Digits only, with country code (used for wa.me and sms: links).
+export const CONTACT_WHATSAPP = '919876543210';
+export const CONTACT_SMS = '+919876543210';
+
+export const FOOTER_LINKS_DATA: { id: 'instagram' | 'linkedin' | 'youtube' | 'facebook'; url: string }[] = [
+  { id: 'instagram', url: 'https://instagram.com' },
+  { id: 'linkedin', url: 'https://linkedin.com' },
+  { id: 'youtube', url: 'https://youtube.com' },
+  { id: 'facebook', url: 'https://facebook.com' },
+];
+
+export const TEAM_INFO = [
+  {
+    id: 'founder',
+    name: 'Sachin Asha Subhash',
+    role: 'Founder & Managing Trustee',
+    about: 'MSW (Tata Institute of Social Sciences) • Grassroots Innovator',
+    photoUrl: '/images/team/founder-trustee-sachin.jpg',
+  },
+];
+
+// Moved from src/components/common/SdgGoals.tsx
+export const SDG_GOALS = [
+  {
+    number: 3,
+    title: 'Good Health & Well-being',
+    icon: '/images/sdg/sdg-3.jpg',
+    photo: '/images/awareness/asha-worker-training.jpg',
+    target: 'Target 3.7',
+    contribution: 'Menstrual health education, Arogya Samwadak fellows and ASHA worker training that reduce reproductive tract infections.'
+  },
+  {
+    number: 4,
+    title: 'Quality Education',
+    icon: '/images/sdg/sdg-4.jpg',
+    photo: '/images/awareness/school-girls-session.jpg',
+    target: 'Target 4.5',
+    contribution: 'School and adolescent sessions that keep girls in class through puberty instead of missing days every month.'
+  },
+  {
+    number: 5,
+    title: 'Gender Equality',
+    icon: '/images/sdg/sdg-5.jpg',
+    photo: '/images/samata-yatra/gender-equality-school.jpg',
+    target: 'Target 5.1',
+    contribution: 'Breaking period stigma and reforming discriminatory Gaokor / Kurma seclusion practices in tribal Gadchiroli.'
+  },
+  {
+    number: 6,
+    title: 'Clean Water & Sanitation',
+    icon: '/images/sdg/sdg-6.jpg',
+    photo: '/images/kurma/kurma-hut-interior.jpg',
+    target: 'Target 6.2',
+    contribution: 'Safe menstrual hygiene management for women and girls, including washing, sun-drying and safe rest-shed facilities.'
+  },
+  {
+    number: 8,
+    title: 'Decent Work & Economic Growth',
+    icon: '/images/sdg/sdg-8.jpg',
+    photo: '/images/kurma/tailoring-training-unit.jpg',
+    target: 'Target 8.5',
+    contribution: 'Women-led Asha pad micro-centres that provide fair-wage stitching livelihoods in rural communities.'
+  },
+  {
+    number: 10,
+    title: 'Reduced Inequalities',
+    icon: '/images/sdg/sdg-10.jpg',
+    photo: '/images/stories/gadchiroli-tribal-awareness.jpg',
+    target: 'Target 10.2',
+    contribution: 'Reaching tribal and remote villages that are often left out of mainstream health and hygiene services.'
+  },
+  {
+    number: 12,
+    title: 'Responsible Consumption & Production',
+    icon: '/images/sdg/sdg-12.jpg',
+    photo: '/images/products/asha-menstrual-kit.jpg',
+    target: 'Target 12.5',
+    contribution: 'Reusable 100% cotton cloth pads that replace single-use plastic pads and cut village waste.'
+  },
+  {
+    number: 17,
+    title: 'Partnerships for the Goals',
+    icon: '/images/sdg/sdg-17.jpg',
+    photo: '/images/awareness/community-health-dialogue.jpg',
+    target: 'Target 17.17',
+    contribution: 'Working with schools, gram panchayats, health workers and CSR partners to scale menstrual dignity.'
+  }
+];
+
+// Moved from src/components/interactive/Organogram.tsx
+export const ORG_TREE = {
+  id: 'board-tier',
+  role: 'Board of Trustees',
+  subtitle: 'Legal Governance, Statutory Compliance & Ethical Custodianship',
+  description: 'Composed of experienced public health specialists, social development leaders, and legal counsels guiding institutional fidelity, 80G/12A compliance, and financial audits.',
+  membersCount: '3 Trustees',
+  category: 'board',
+  children: [
+    {
+      id: 'advisory-tier',
+      role: 'Advisory Board',
+      subtitle: 'Strategic Counsel on Health Policy, Tribal Rights & CSR Partnerships',
+      description: 'Senior mentors providing guidance on epidemiological research, tribal community mediation, and corporate ESG alignments.',
+      membersCount: '4 Honorary Advisors',
+      category: 'advisory',
+      children: [
+        {
+          id: 'leadership-tier',
+          role: 'Executive Leadership & Founder',
+          subtitle: 'Sachin Asha Subhash (Founder & Managing Trustee)',
+          description: 'Grassroots vision-keeper driving field program architecture, Gaokor rest shed mediation, and decentralized production scaling.',
+          category: 'leadership',
+          children: [
+            {
+              id: 'programs-wing',
+              role: 'Programs & Fellowship Directorate',
+              subtitle: 'Pooja Gaikwad (Head of Programs)',
+              description: 'Manages Arogya Samwadak Fellowships, School & College Samata curriculum, and ToT master trainings.',
+              membersCount: '6 Program Officers',
+              category: 'core',
+              children: [
+                {
+                  id: 'fellows-network',
+                  role: 'Arogya Samwadak Fellows & Coordinators',
+                  subtitle: '140+ Active Grassroots Health Champions',
+                  description: 'Trained local youth conducting weekly village circles, adolescent counseling, and Anganwadi linkages.',
+                  membersCount: '140+ Fellows',
+                  category: 'grassroots'
+                }
+              ]
+            },
+            {
+              id: 'production-wing',
+              role: 'Decentralized Production & Livelihoods',
+              subtitle: 'Anil Sonawane (Head of Production & QA)',
+              description: 'Supervises raw fabric sourcing, artisan skill upgrades, zero-waste cutting patterns, and strict sanitary sterilization.',
+              membersCount: '4 Technical Supervisors',
+              category: 'core',
+              children: [
+                {
+                  id: 'shg-artisans',
+                  role: 'SHG Women Artisan Collectives',
+                  subtitle: '15 Decentralized Micro-Units (95+ Tailors)',
+                  description: 'Self-Help Group members stitching, inspecting, and packaging Asha reusable cloth pads with fair living wages.',
+                  membersCount: '95+ Artisans',
+                  category: 'grassroots'
+                }
+              ]
+            },
+            {
+              id: 'advocacy-wing',
+              role: 'Research, Advocacy & Tribal Outreach',
+              subtitle: 'Field Research & Gaokor Mediation Desk',
+              description: 'Leads community consensus dialogues with tribal councils, epidemiological surveys, and state health white papers.',
+              membersCount: '4 Field Researchers',
+              category: 'core',
+              children: [
+                {
+                  id: 'volunteer-network',
+                  role: 'Samajbandh Volunteer Network',
+                  subtitle: '300+ Active Youth & Medical Volunteers',
+                  description: 'Supporting health camps, school kit packaging drives, cloth donation sorting, and digital awareness.',
+                  membersCount: '300+ Volunteers',
+                  category: 'grassroots'
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+// Moved from src/components/interactive/StoriesStrip.tsx
+export const STORIES_DATA = [
+  {
+    id: 'strip-1',
+    image: '/images/stories/women-handstitching-pads.jpg',
+    tag: 'Production Artisan',
+    caption: 'Women artisans at Junnar Centre precision-stitching leak-proof 5-layer Asha cloth pads.',
+    location: 'Junnar, Pune'
+  },
+  {
+    id: 'strip-2',
+    image: '/images/kurma/arogya-sakhi-outreach.jpg',
+    tag: 'Youth Fellowship',
+    caption: 'Arogya Samwadak Fellow facilitating an open menstrual myth-busting circle with mothers.',
+    location: 'Kurkheda, Gadchiroli'
+  },
+  {
+    id: 'strip-3',
+    image: '/images/samata-yatra/gender-equality-school.jpg',
+    tag: 'School Samata',
+    caption: 'Classroom gender equity dialogue breaking period shaming among adolescent boys and girls.',
+    location: 'Velhe ZP High School'
+  },
+  {
+    id: 'strip-4',
+    image: '/images/kurma/kurma-hut-entrance.jpg',
+    tag: 'Kurma Sudhar',
+    caption: 'Restructured community rest home equipped with running water, solar power, and bio-toilets.',
+    location: 'Bhamragad Tribal Belt'
+  },
+  {
+    id: 'strip-5',
+    image: '/images/awareness/asha-worker-training.jpg',
+    tag: 'Capacity Building',
+    caption: 'Master Training of Trainers (ToT) certifying frontline ASHA coordinators in MHM pedagogy.',
+    location: 'State Training Hub'
+  },
+  {
+    id: 'strip-6',
+    image: '/images/products/asha-menstrual-kit.jpg',
+    tag: 'Sustainable Hygiene',
+    caption: 'Teaching safe cold-water washing and natural ultraviolet sunlight drying protocols.',
+    location: 'Satara Rural Cluster'
+  }
+];
+
+// Moved from src/pages/HomePage.tsx
+export const HERO_SLIDES = [
+  {
+    id: 1,
+    tag: 'Menstrual Equity & Dignity',
+    headline: 'Building healthier, more equitable menstrual health ecosystems.',
+    subtext: 'Combining science-backed community education, grassroots youth fellowships, and decentralized women-led reusable pad micro-manufacturing across rural and tribal Maharashtra.',
+    image: '/images/fellowship/arogya-samwadak-session.jpg',
+    caption: 'Arogya Samwadak Fellowship Circle in rural Pune'
+  },
+  {
+    id: 2,
+    tag: 'Women-Led Green Livelihoods',
+    headline: 'Stitching freedom, dignity and sustainable economic agency.',
+    subtext: '15 decentralized Asha Cloth Pad Production Centres run by rural Self-Help Groups, providing fair living wages and manufacturing 100% skin-safe, zero-plastic sanitary pads.',
+    image: '/images/kurma/tailoring-training-unit.jpg',
+    caption: 'Artisan stitching unit at Junnar Micro-Centre'
+  },
+  {
+    id: '3',
+    tag: 'Tribal Rest Shed Reforms',
+    headline: 'Transforming seclusion huts into dignified community rest homes.',
+    subtext: 'Through deep community consensus, the Kurma Sudhar Karykram equips traditional tribal isolation huts with clean water, solar light, and hygienic safety.',
+    image: '/images/kurma/community-session-under-tree.jpg',
+    caption: 'Gaokor Rest Home Reformation in Bhamragad, Gadchiroli'
+  }
+];
+
+// Moved from src/pages/TransparencyPage.tsx
+export const AUDIT_REPORTS = [
+  { year: 'FY 2024-25 (Provisional)', size: '2.4 MB', auditor: 'M/s Kulkarni & Associates, Pune', status: 'Audited & Filed', date: 'June 2025' },
+  { year: 'FY 2023-24', size: '3.1 MB', auditor: 'M/s Kulkarni & Associates, Pune', status: 'Audited & Filed', date: 'July 2024' },
+  { year: 'FY 2022-23', size: '2.8 MB', auditor: 'M/s Kulkarni & Associates, Pune', status: 'Audited & Filed', date: 'August 2023' },
+  { year: 'FY 2021-22', size: '1.9 MB', auditor: 'M/s Kulkarni & Associates, Pune', status: 'Audited & Filed', date: 'July 2022' }
+];
+
+// Moved from src/pages/TransparencyPage.tsx
+export const STATUTORY_CERTS = [
+  {
+    title: 'Section 80G Tax Exemption Certificate',
+    regNo: 'AAATS9823RF20214',
+    validity: 'Perpetual (AY 2022-23 onwards)',
+    authority: 'Income Tax Department of India',
+    benefit: '50% tax deduction for Indian donors under Section 80G of the Income Tax Act.'
+  },
+  {
+    title: 'Section 12A Registration Certificate',
+    regNo: 'AAATS9823RE20201',
+    validity: 'Valid & Active',
+    authority: 'Commissioner of Income Tax (Exemptions), Pune',
+    benefit: 'Non-profit tax exemption recognition for charitable health and education trusts.'
+  },
+  {
+    title: 'CSR-1 Registration (Ministry of Corporate Affairs)',
+    regNo: 'CSR00049281',
+    validity: 'Permanent Registration',
+    authority: 'MCA, Government of India',
+    benefit: 'Authorized partner to receive Corporate Social Responsibility (CSR) funds.'
+  },
+  {
+    title: 'Maharashtra Public Charitable Trust Registration',
+    regNo: 'E-38291/Pune',
+    validity: 'Registered under Bombay Public Trusts Act, 1950',
+    authority: 'Charity Commissioner, Maharashtra',
+    benefit: 'Legal standing as an accredited public social service trust.'
+  },
+  {
+    title: 'NITI Aayog NGO Darpan Enrolment',
+    regNo: 'MH/2021/0293841',
+    validity: 'Verified & Active',
+    authority: 'NITI Aayog, Government of India',
+    benefit: 'Accredited for central and state public health partnerships.'
+  }
+];
+
+// Moved from src/pages/TransparencyPage.tsx
+export const GOVERNANCE_POLICIES = [
+  {
+    title: 'Child Protection & Safeguarding Policy',
+    description: 'Zero tolerance for harassment or exploitation of adolescent girls in school and village workshop programs.',
+    updated: 'Updated March 2025'
+  },
+  {
+    title: 'POSH (Prevention of Sexual Harassment) Policy',
+    description: 'Strict workplace safety protocols and Internal Complaints Committee (ICC) adhering to statutory laws.',
+    updated: 'Updated January 2025'
+  },
+  {
+    title: 'Whistleblower & Anti-Corruption Framework',
+    description: 'Confidential reporting mechanisms for fraud, bribery, or ethics violations with direct trustee review.',
+    updated: 'Updated November 2024'
+  },
+  {
+    title: 'Gender Non-Discrimination & Inclusion Guidelines',
+    description: 'Affirmative hiring and supportive community guidelines respecting tribal customs and marginalized identities.',
+    updated: 'Updated February 2025'
   }
 ];

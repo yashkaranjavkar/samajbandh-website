@@ -200,7 +200,7 @@ export const ImpactStoriesPage: React.FC<ImpactStoriesPageProps> = ({ onOpenDona
                         referrerPolicy="no-referrer"
                       />
                       <div className="absolute top-4 left-4 bg-slate-900/90 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider backdrop-blur-xs border border-slate-700">
-                        {story.category.replace('-', ' ')}
+                        {story.category}
                       </div>
                       <div className="absolute bottom-4 left-4 right-4 bg-slate-950/80 backdrop-blur-xs p-3.5 rounded-2xl text-white text-xs flex items-center justify-between border border-slate-800">
                         <span className="flex items-center gap-1.5 font-medium">
@@ -310,23 +310,45 @@ export const ImpactStoriesPage: React.FC<ImpactStoriesPageProps> = ({ onOpenDona
                   {hasDocumentaryVideo && (
                     <button
                       onClick={openDocumentary}
-                      className="px-6 py-3.5 bg-[#C85A32] hover:bg-[#b54c26] text-white font-bold text-xs uppercase tracking-wider rounded-2xl transition-all flex items-center gap-2 shadow-lg hover:scale-[1.02] active:scale-[0.98]"
-                    >
-                      <Play className="w-4 h-4 fill-white" />
-                      <span>Watch Short Film (7 mins)</span>
-                    </button>
+                  // <button
+                  //   onClick={() => setLightboxMedia({
+                  //     type: 'video',
+                  //     url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                  //     title: 'Asha — The Threads of Dignity (Field Documentary)',
+                  //     caption: 'Filmed on location in Bhamragad and Kurkheda, Maharashtra.',
+                  //     location: 'Gadchiroli Tribal District',
+                  //     date: '2025'
+                  //   })}
+                    className="px-6 py-3.5 bg-[#C85A32] hover:bg-[#b54c26] text-white font-bold text-xs uppercase tracking-wider rounded-2xl transition-all flex items-center gap-2 shadow-lg hover:scale-[1.02] active:scale-[0.98]"
+                  >
+                    <Play className="w-4 h-4 fill-white" />
+                    <span>Watch Short Film (7 mins)</span>
+                  </button>
                   )}
                 </div>
 
                 <div className={`lg:col-span-6 relative rounded-[2rem] overflow-hidden shadow-2xl border-2 border-slate-700 aspect-video bg-black flex items-center justify-center group ${hasDocumentaryVideo ? 'cursor-pointer' : ''}`}
                   onClick={hasDocumentaryVideo ? openDocumentary : undefined}
+
+                // <div className="lg:col-span-6 relative rounded-[2rem] overflow-hidden shadow-2xl border-2 border-slate-700 aspect-video bg-black flex items-center justify-center group cursor-pointer"
+                //   onClick={() => setLightboxMedia({
+                //     type: 'video',
+                //     url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                //     title: 'Asha — The Threads of Dignity (Field Documentary)',
+                //     caption: 'Filmed on location in Bhamragad and Kurkheda, Maharashtra.',
+                //     location: 'Gadchiroli Tribal District',
+                //     date: '2025'
+                //   })}
                 >
                   <img
                     src="/images/kurma/kurma-hut-night.jpg"
                     alt="Documentary thumbnail"
-                    className={`w-full h-full object-cover transition-transform duration-500 opacity-80 ${hasDocumentaryVideo ? 'group-hover:scale-105' : ''}`}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
                     referrerPolicy="no-referrer"
                   />
+                  {/* <div className="absolute w-16 h-16 rounded-full bg-[#C85A32] text-white flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
+                    <Play className="w-7 h-7 fill-white ml-1" />
+                  </div> */}
                   {hasDocumentaryVideo ? (
                     <div className="absolute w-16 h-16 rounded-full bg-[#C85A32] text-white flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
                       <Play className="w-7 h-7 fill-white ml-1" />

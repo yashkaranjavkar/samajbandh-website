@@ -130,16 +130,75 @@
       "createdAt": "2026-09-11T07:01:32.626Z"
     }
   ],
+  "eventRegistrations": [],
   "newsletter": [
     {
       "id": "nl-1",
       "email": "supporter1@gmail.com",
-      "subscribedAt": "2026-09-15T07:01:32.626Z"
+      "subscribedAt": "2026-09-15T07:01:32.626Z",
+      "status": "active",
+      "unsubscribeToken": "90f08f8f0fb2e74ba6dd0da3c84e62e05a99fe6c6cd62ef5"
     },
     {
       "id": "nl-2",
       "email": "advocate.pune@yahoo.com",
-      "subscribedAt": "2026-09-15T07:01:32.626Z"
+      "subscribedAt": "2026-09-15T07:01:32.626Z",
+      "status": "active",
+      "unsubscribeToken": "1d1b24928830f8e7c49daaec9d45a36d77c7128e32b0b755"
+    }
+  ],
+  "newsletterCampaigns": [],
+  "events": [
+    {
+      "id": "ev-1",
+      "title": "Arogya Samwadak Fellowship 2026-27 Orientation & Selection Camp",
+      "type": "Fellowship Camp",
+      "date": "April 22, 2026",
+      "eventDate": "2026-04-22",
+      "time": "10:00 AM – 4:00 PM IST",
+      "location": "Samajbandh Central Training Center, Pune",
+      "isVirtual": false,
+      "registrationOpen": true,
+      "totalSeats": 24,
+      "eligibility": "Passionate youth aged 20-30 residing in Maharashtra, committed to rural health",
+      "description": "An interactive immersion camp for shortlisted applicants to experience our experiential training methodology, interact with existing fellows, and finalize selection for the 2026-27 cohort.",
+      "image": "/images/fellowship/menstrual-health-awareness.jpg",
+      "createdAt": "2026-11-07T14:15:01.381Z",
+      "updatedAt": "2026-11-07T14:15:04.381Z"
+    },
+    {
+      "id": "ev-2",
+      "title": "Statewide Webinar: \"Menstrual Equity in School Curriculums: Policy to Practice\"",
+      "type": "Webinar",
+      "date": "May 08, 2026",
+      "eventDate": "2026-05-08",
+      "time": "4:00 PM – 6:00 PM IST",
+      "location": "Virtual (Zoom Live Stream)",
+      "isVirtual": true,
+      "registrationOpen": true,
+      "totalSeats": 500,
+      "eligibility": "Open to educators, NGO heads, researchers, and public health advocates",
+      "description": "A panel discussion featuring public health specialists, adolescent psychologists, and school principals discussing pragmatic solutions to end menstrual absenteeism.",
+      "image": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=800&auto=format&fit=crop",
+      "createdAt": "2026-11-07T14:15:02.381Z",
+      "updatedAt": "2026-11-07T14:15:04.381Z"
+    },
+    {
+      "id": "ev-3",
+      "title": "Community Menstrual Health Drive & Cloth Pad Distribution",
+      "type": "Awareness Drive",
+      "date": "May 28, 2026 (Menstrual Hygiene Day)",
+      "eventDate": "2026-05-28",
+      "time": "9:00 AM – 5:00 PM IST",
+      "location": "Gadchiroli & Nandurbar Cluster Centres",
+      "isVirtual": false,
+      "registrationOpen": true,
+      "totalSeats": 50,
+      "eligibility": "Volunteers, doctors, nurses, and student ambassadors",
+      "description": "A multi-village celebration of Menstrual Hygiene Day featuring free health checkups, pad distribution, street plays, and felicitations of village health champions.",
+      "image": "/images/kurma/village-gathering-hills.jpg",
+      "createdAt": "2026-11-07T14:15:03.381Z",
+      "updatedAt": "2026-11-07T14:15:04.381Z"
     }
   ],
   "mediaAssets": [
@@ -168,6 +227,7 @@
     "email": "info@samajbandh.org",
     "address": "Sadashiv Peth, Pune, Maharashtra 411030",
     "taxExemption80G": "CIT(E)/80G/2021-22/A/1042",
-    "csrRegistration": "CSR00049219"
+    "csrRegistration": "CSR00049219",
+    "eventsSeeded": true
   }
 }

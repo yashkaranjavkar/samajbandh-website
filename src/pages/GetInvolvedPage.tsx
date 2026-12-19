@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { GetCountries, GetState, GetCity } from 'react-country-state-city';
 import { SectionHeading } from '../components/common/SectionHeading';
 import { BottomCTABand } from '../components/layout/BottomCTABand';
 import { ApiService } from '../services/api';
@@ -28,6 +29,14 @@ import {
 } from 'lucide-react';
 import { PageSections } from '../components/layout/PageSections';
 
+
+type GeoItem = { id: number; name: string };
+const DEFAULT_COUNTRY: GeoItem = { id: 101, name: 'India' };
+
+// Local (not UTC) YYYY-MM-DD so "today" is correct in IST etc.
+const toInputDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 interface GetInvolvedPageProps {
   onOpenDonate: () => void;
 }
@@ -43,7 +52,7 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
   // Form State
   const [roleType, setRoleType] = useState<'volunteer' | 'intern' | 'fellow' | 'csr' | 'donate-cloth'>('volunteer');
   const [selectedDuration, setSelectedDuration] = useState<string>('1-month');
-  const [isCustomDate, setIsCustomDate] = useState<boolean>(false);
+  const [isCustomDate, setIsCustomDate] = useState<boolean>(true);
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
   const [mode, setMode] = useState<'on-ground' | 'hybrid' | 'remote'>('on-ground');
@@ -51,11 +60,42 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [city, setCity] = useState('');
+  const [countryCode, setCountryCode] = useState('+91');
+  const [otherCountry, setOtherCountry] = useState('');
+  const [otherState, setOtherState] = useState('');
+  const [otherCity, setOtherCity] = useState('');
+  const [country, setCountry] = useState<GeoItem | null>(DEFAULT_COUNTRY);
+  const [countryIsOther, setCountryIsOther] = useState(false);
+  const [stateIsOther, setStateIsOther] = useState(false);
+  const [cityIsOther, setCityIsOther] = useState(false);
+  const [stateRegion, setStateRegion] = useState<GeoItem | null>(null);
+  const [cityItem, setCityItem] = useState<GeoItem | null>(null);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const today = toInputDate(new Date());
+  const [countryList, setCountryList] = useState<GeoItem[]>([]);
+  const [stateList, setStateList] = useState<GeoItem[]>([]);
+  const [cityList, setCityList] = useState<GeoItem[]>([]);
+
+  const [emailSent, setEmailSent] = useState(false);
+
+  useEffect(() => {
+    GetCountries().then((r: any) => setCountryList(r || [])).catch(() => setCountryList([]));
+  }, []);
+  useEffect(() => {
+    setStateList([]);
+    if (country) GetState(country.id).then((r: any) => setStateList(r || [])).catch(() => setStateList([]));
+  }, [country?.id]);
+  useEffect(() => {
+    setCityList([]);
+    if (country && stateRegion) GetCity(country.id, stateRegion.id).then((r: any) => setCityList(r || [])).catch(() => setCityList([]));
+  }, [country?.id, stateRegion?.id]);
   const [collegeOrOrg, setCollegeOrOrg] = useState('');
   const [domains, setDomains] = useState<string[]>(['School & Community Workshops']);
   const [notes, setNotes] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [successMessage, setSuccessMessage] = useState('');
+  const successRef = useRef<HTMLDivElement>(null);
 
   // Handle URL sync
   useEffect(() => {
@@ -88,6 +128,43 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
       }
     }
   }, [tabParam, roleParam, durationParam]);
+
+
+  // ---------- Inline validation ----------
+  const errors: Record<string, string> = {};
+  if (name.trim().split(/\s+/).filter(Boolean).length < 2) errors.name = 'Enter your first and last name, separated by a space.';
+  else if (!/^[\p{L}][\p{L}\s.'-]*$/u.test(name.trim())) errors.name = 'Name can only contain letters, spaces, . \' and -';
+  if (!email.trim()) errors.email = 'Email is required.';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) errors.email = 'Enter a valid email, e.g. name@example.com';
+  const phoneDigits = phone.replace(/\D/g, '');
+  if (!phone.trim()) 
+    errors.phone = 'WhatsApp / phone number is required.';
+  else if (!/^\d+$/.test(phoneDigits) || phoneDigits.length < 6 || phoneDigits.length > 15) 
+    errors.phone = 'Enter a valid phone number (6–15 digits, excluding country code).';
+  if (countryCode === "+91" && phoneDigits.length !== 10) {
+    errors.phone = "For +91, enter exactly 10 digits.";
+  }
+  if (!country && !countryIsOther) errors.country = 'Select a country.';
+  if (countryIsOther && !otherCountry.trim()) errors.country = 'Enter your country.';
+  if (!stateRegion && !stateIsOther) errors.state = 'Select a state.';
+  if (stateIsOther && !otherState.trim()) errors.state = 'Enter your state or region.';
+  if (!cityItem && !cityIsOther) errors.city = 'Select a city.';
+  if (cityIsOther && !otherCity.trim()) errors.city = 'Enter your city.';
+  if (isCustomDate) {
+    if (!startDate) errors.startDate = 'Select a start date.';
+    else if (startDate < today) errors.startDate = 'Start date cannot be in the past.';
+    if (!endDate) errors.endDate = 'Select an end date.';
+    else if (startDate && endDate < startDate) errors.endDate = 'End date must be on or after the start date.';
+    else if (endDate < today) errors.endDate = 'End date cannot be in the past.';
+  }
+  const showErr = (f: string) => (touched[f] || submitAttempted) && errors[f] ? errors[f] : '';
+  const touch = (f: string) => setTouched(t => ({ ...t, [f]: true }));
+  const inputCls = (f: string) =>
+    `w-full px-3.5 py-2.5 text-sm bg-[#FBF9F5] border rounded-xl focus:outline-hidden focus:ring-2 ${
+      showErr(f) ? 'border-red-400 focus:ring-red-400' : 'border-[#E5DFC5] focus:ring-[#143D2B]'
+    }`;
+  const FieldError: React.FC<{ field: string }> = ({ field }) =>
+    showErr(field) ? <p role="alert" className="mt-1 text-[11px] font-medium text-red-600">{showErr(field)}</p> : null;
 
   // Compute duration display text
   const getDurationLabel = () => {
@@ -127,15 +204,21 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !phone.trim()) return;
+    setSubmitAttempted(true);
+    if (Object.keys(errors).length > 0) {
+      const first = Object.keys(errors)[0];
+      document.getElementById(`field-${first}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
 
     setStatus('loading');
+    
     try {
-      await ApiService.submitJoinUs({
+      const response = await ApiService.submitJoinUs({
         name,
         email,
-        phone,
-        city,
+        phone: `${countryCode} ${phone.trim()}`,
+        city: [cityIsOther ? otherCity.trim() : cityItem?.name, stateIsOther ? otherState.trim() : stateRegion?.name, countryIsOther ? otherCountry.trim() : country?.name].filter(Boolean).join(', '),
         interest: activeTab,
         roleType,
         duration: getDurationLabel(),
@@ -149,6 +232,15 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
         message: notes
       });
       setStatus('success');
+      requestAnimationFrame(() => {
+        successRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      });
+      
+      setSuccessMessage(response?.message || 'Your application has been received.');
+      setEmailSent(response?.emailSent === true);
     } catch {
       setStatus('error');
     }
@@ -244,8 +336,13 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
                   { id: 'donate-cloth', label: 'Donate Clean Cotton Cloth', icon: <PackageCheck className="w-4 h-4" /> },
                   { id: 'csr', label: 'CSR & Institutional Alliances', icon: <Building className="w-4 h-4" /> }
                 ].map((tab) => (
-                  <button
-                    key={tab.id}
+                  <React.Fragment key={tab.id}>
+                    {tab.id === 'donate-cloth' && (
+                      <div className="basis-full h-0" />
+                    )}
+
+                    <button
+                      key={tab.id}
                     onClick={() => handleSelectTab(tab.id as any)}
                     className={`px-4 sm:px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
                       activeTab === tab.id
@@ -262,7 +359,8 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
                         {tab.badge}
                       </span>
                     )}
-                  </button>
+                    </button>
+                  </React.Fragment>
                 ))}
               </div>
 
@@ -628,7 +726,10 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
                 </div>
 
                 {status === 'success' ? (
-                  <div className="bg-white p-8 sm:p-12 rounded-3xl border border-[#E5DFC5] text-center space-y-5 max-w-xl mx-auto shadow-lg">
+                  <div 
+                  ref={successRef}
+                  tabIndex={-1}
+                  className="bg-white p-8 sm:p-12 rounded-3xl border border-[#E5DFC5] text-center space-y-5 max-w-xl mx-auto shadow-lg">
                     <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
                       <CheckCircle2 className="w-9 h-9" />
                     </div>
@@ -636,15 +737,28 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
                       Application Received!
                     </h4>
                     <p className="text-xs sm:text-sm text-[#5C6760] leading-relaxed">
-                      Thank you, <strong className="text-slate-900">{name}</strong>! We have registered your application for the <strong className="text-[#143D2B]">{roleType.toUpperCase()}</strong> program for a duration of <strong className="text-[#C85A32]">{getDurationLabel()}</strong>.
+                      Thank you, <strong className="text-slate-900">{name}</strong>! {successMessage} Your application is for the <strong className="text-[#143D2B]">{roleType.toUpperCase()}</strong> program for <strong className="text-[#C85A32]">{getDurationLabel()}</strong>.
                     </p>
                     <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 text-left text-xs text-emerald-950 space-y-1.5">
                       <div className="font-bold flex items-center gap-1.5 text-emerald-900">
                         <Check className="w-4 h-4 text-emerald-600" />
                         <span>Next Steps:</span>
                       </div>
-                      <p>1. An onboarding information booklet and assignment details have been emailed to <strong>{email}</strong>.</p>
+                      {/* <p>1. We will send an application confirmation to <strong>{email}</strong> when email delivery is configured.</p> */}
+                      <p>
+                        {emailSent? (
+                          <>
+                            1. Please check your email at <strong>{email}</strong> for the application confirmation. Also check your spam folder.
+                          </>
+                        ) : (
+                          <>
+                            1. Your application has been received. Email confirmation is currently
+                            unavailable.
+                          </>
+                        )}
+                      </p>
                       <p>2. Our volunteer & internship coordinator will connect with you via WhatsApp ({phone}) within 2 business days.</p>
+                      <p>3. In Case of any change/corrections required in details, Please reach out to us on +91-9876543210</p>
                     </div>
                     <button
                       onClick={() => {
@@ -652,7 +766,16 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
                         setName('');
                         setEmail('');
                         setPhone('');
-                        setCity('');
+                        setCountryCode('+91');
+                        setOtherCountry(''); setOtherState(''); setOtherCity('');
+                        setCountryIsOther(false); setStateIsOther(false); setCityIsOther(false);
+                        setCountry(DEFAULT_COUNTRY);
+                        setStateRegion(null);
+                        setCityItem(null);
+                        setTouched({});
+                        setSubmitAttempted(false);
+                        setStartDate('');
+                        setEndDate('');
                         setCollegeOrOrg('');
                         setNotes('');
                       }}
@@ -662,7 +785,7 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="bg-white p-6 sm:p-10 rounded-3xl border border-[#E5DFC5] space-y-8 shadow-sm">
+                  <form onSubmit={handleSubmit} noValidate className="bg-white p-6 sm:p-10 rounded-3xl border border-[#E5DFC5] space-y-8 shadow-sm">
               
                     {/* STEP 1: ROLE SELECTION */}
                     <div className="space-y-3">
@@ -754,22 +877,34 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
                             <label className="block text-xs font-bold text-slate-900 mb-1">Proposed Start Date *</label>
                             <input
                               type="date"
+                              id="field-startDate"
                               value={startDate}
-                              onChange={(e) => setStartDate(e.target.value)}
-                              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#143D2B] focus:outline-hidden"
+                              min={today}
+                              max={endDate || undefined}
+                              onChange={(e) => {
+                                const v = e.target.value;
+                                setStartDate(v);
+                                if (endDate && v && endDate < v) setEndDate('');
+                              }}
+                              onBlur={() => touch('startDate')}
+                              className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-xl focus:ring-2 focus:outline-hidden ${showErr('startDate') ? 'border-red-400 focus:ring-red-400' : 'border-slate-300 focus:ring-[#143D2B]'}`}
                               required={isCustomDate}
                             />
+                            <FieldError field="startDate" />
                           </div>
                           <div>
                             <label className="block text-xs font-bold text-slate-900 mb-1">Proposed End Date *</label>
                             <input
                               type="date"
+                              id="field-endDate"
                               value={endDate}
-                              min={startDate}
+                              min={startDate || today}
                               onChange={(e) => setEndDate(e.target.value)}
-                              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#143D2B] focus:outline-hidden"
+                              onBlur={() => touch('endDate')}
+                              className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-xl focus:ring-2 focus:outline-hidden ${showErr('endDate') ? 'border-red-400 focus:ring-red-400' : 'border-slate-300 focus:ring-[#143D2B]'}`}
                               required={isCustomDate}
                             />
+                            <FieldError field="endDate" />
                           </div>
                         </div>
                       )}
@@ -869,48 +1004,105 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
                           <label className="block text-xs font-bold text-[#1F2421] mb-1">Full Name *</label>
                           <input
                             type="text"
+                            id="field-name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
+                            onBlur={() => touch('name')}
                             placeholder="e.g. Snehal Deshmukh"
-                            className="w-full px-3.5 py-2.5 text-sm bg-[#FBF9F5] border border-[#E5DFC5] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#143D2B]"
-                            required
+                            className={inputCls('name')}
                           />
+                          <FieldError field="name" />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold text-[#1F2421] mb-1">City / District / State *</label>
-                          <input
-                            type="text"
-                            value={city}
-                            onChange={(e) => setCity(e.target.value)}
-                            placeholder="e.g. Pune, Maharashtra"
-                            className="w-full px-3.5 py-2.5 text-sm bg-[#FBF9F5] border border-[#E5DFC5] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#143D2B]"
-                            required
-                          />
+                          <label className="block text-xs font-bold text-[#1F2421] mb-1">Country *</label>
+                          <select
+                            id="field-country"
+                            value={countryIsOther ? 'other' : (country?.id ?? '')}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setCountryIsOther(value === 'other');
+                              setCountry(value === 'other' ? null : (countryList.find(c => c.id === Number(value)) || null));
+                              setOtherCountry(''); setStateIsOther(false); setOtherState(''); setCityIsOther(false); setOtherCity('');
+                              setStateRegion(null);
+                              setCityItem(null);
+                            }}
+                            onBlur={() => touch('country')}
+                            className={inputCls('country')}
+                          >
+                            <option value="">Select country</option>
+                            {countryList.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                            <option value="other">Other</option>
+                          </select>
+                          {countryIsOther && <input type="text" value={otherCountry} onChange={e => setOtherCountry(e.target.value)} placeholder="Enter country" className={`${inputCls('country')} mt-2`} />}
+                          <FieldError field="country" />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-[#1F2421] mb-1">State *</label>
+                          <select
+                            id="field-state"
+                            value={stateIsOther ? 'other' : (stateRegion?.id ?? '')}
+                            disabled={!country && !countryIsOther}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setStateIsOther(value === 'other');
+                              setStateRegion(value === 'other' ? null : (stateList.find(st => st.id === Number(value)) || null));
+                              setOtherState(''); setCityIsOther(false); setOtherCity('');
+                              setCityItem(null);
+                            }}
+                            onBlur={() => touch('state')}
+                            className={inputCls('state')}
+                          >
+                            <option value="">Select state</option>
+                            {stateList.map(st => <option key={st.id} value={st.id}>{st.name}</option>)}
+                            <option value="other">Other</option>
+                          </select>
+                          {stateIsOther && <input type="text" value={otherState} onChange={e => setOtherState(e.target.value)} placeholder="Enter state / region" className={`${inputCls('state')} mt-2`} />}
+                          <FieldError field="state" />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-[#1F2421] mb-1">City *</label>
+                          <select
+                            id="field-city"
+                            value={cityIsOther ? 'other' : (cityItem?.id ?? '')}
+                            disabled={!stateRegion && !stateIsOther}
+                            onChange={(e) => { const value = e.target.value; setCityIsOther(value === 'other'); setCityItem(value === 'other' ? null : (cityList.find(ct => ct.id === Number(value)) || null)); setOtherCity(''); }}
+                            onBlur={() => touch('city')}
+                            className={inputCls('city')}
+                          >
+                            <option value="">Select city</option>
+                            {cityList.map(ct => <option key={ct.id} value={ct.id}>{ct.name}</option>)}
+                            <option value="other">Other</option>
+                          </select>
+                          {cityIsOther && <input type="text" value={otherCity} onChange={e => setOtherCity(e.target.value)} placeholder="Enter city" className={`${inputCls('city')} mt-2`} />}
+                          <FieldError field="city" />
                         </div>
 
                         <div>
                           <label className="block text-xs font-bold text-[#1F2421] mb-1">Email Address *</label>
                           <input
                             type="email"
+                            id="field-email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="snehal@example.com"
-                            className="w-full px-3.5 py-2.5 text-sm bg-[#FBF9F5] border border-[#E5DFC5] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#143D2B]"
-                            required
+                            onBlur={() => touch('email')}
+                            placeholder="snehal@email.com"
+                            className={inputCls('email')}
                           />
+                          <FieldError field="email" />
                         </div>
 
                         <div>
                           <label className="block text-xs font-bold text-[#1F2421] mb-1">WhatsApp / Phone *</label>
-                          <input
-                            type="tel"
-                            value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
-                            placeholder="+91 98765 43210"
-                            className="w-full px-3.5 py-2.5 text-sm bg-[#FBF9F5] border border-[#E5DFC5] rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#143D2B]"
-                            required
-                          />
+                          <div className="grid grid-cols-[120px_1fr] gap-2">
+                            <select aria-label="Country calling code" value={countryCode} onChange={e => setCountryCode(e.target.value)} className={inputCls('phone')}>
+                              <option value="+91">🇮🇳 +91</option><option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option><option value="+61">🇦🇺 +61</option><option value="+971">🇦🇪 +971</option><option value="+65">🇸🇬 +65</option><option value="+977">🇳🇵 +977</option><option value="+94">🇱🇰 +94</option><option value="+880">🇧🇩 +880</option><option value="+27">🇿🇦 +27</option>
+                            </select>
+                            <input type="tel" id="field-phone" value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, ''))} onBlur={() => touch('phone')} placeholder="9876543210" className={inputCls('phone')} inputMode="numeric" />
+                          </div>
+                          <FieldError field="phone" />
                         </div>
 
                         <div className="md:col-span-2">
@@ -940,6 +1132,8 @@ export const GetInvolvedPage: React.FC<GetInvolvedPageProps> = ({ onOpenDonate }
                         </div>
                       </div>
                     </div>
+
+                    {status === 'error' && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">We couldn't submit your application. Please check your connection and try again.</p>}
 
                     {/* SUBMIT BUTTON */}
                     <div className="pt-4 border-t border-slate-100">

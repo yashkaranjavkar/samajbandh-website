@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { SectionHeading } from '../components/common/SectionHeading';
 import { BottomCTABand } from '../components/layout/BottomCTABand';
 import { BulkOrderModal } from '../components/modals/BulkOrderModal';
-import { PRODUCTS_DATA, WORKSHOPS_SERVICES } from '../data/mockData';
+import { PRODUCTS_DATA, WORKSHOPS_DATA, DONATION_PAYMENT_URL } from '../data/mockData';
 import { 
   ShoppingBag, 
   Layers, 
@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { PageSections } from '../components/layout/PageSections';
 
+export const WORKSHOPS_SERVICES = WORKSHOPS_DATA;
+
 interface ProductsServicesPageProps {
   onOpenDonate: () => void;
 }
@@ -32,8 +34,9 @@ export const ProductsServicesPage: React.FC<ProductsServicesPageProps> = ({
   const [searchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
   const [isBulkOpen, setIsBulkOpen] = useState(false);
-  const [selectedProductForBulk, setSelectedProductForBulk] = useState('Asha Reusable Cloth Pads');
+  const [selectedProductForBulk, setSelectedProductForBulk] = useState('ToT Training for Field Staff');
   const [activeTab, setActiveTab] = useState<'products' | 'workshops' | 'care-guide'>('products');
+  const [isWorkshopBooking, setIsWorkshopBooking] = useState(false);
 
   useEffect(() => {
     if (tabParam === 'products' || tabParam === 'workshops' || tabParam === 'care-guide') {
@@ -71,17 +74,22 @@ export const ProductsServicesPage: React.FC<ProductsServicesPageProps> = ({
 
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
                       <div className="p-3.5 bg-white/10 rounded-2xl border border-white/15">
-                        <span className="text-xl font-bold font-serif-heading text-[#D99B26] block">₹280</span>
+                        <span className="text-xl font-bold font-serif-heading text-[#D99B26] block">₹{mainPad.price}</span>
                         <span className="text-xs text-emerald-200">Pack of 4 Pads + Pouch</span>
                       </div>
-                      <div className="p-3.5 bg-white/10 rounded-2xl border border-white/15">
-                        <span className="text-xl font-bold font-serif-heading text-emerald-300 block">3+ Years</span>
-                        <span className="text-xs text-emerald-200">Life Span (100+ Washes)</span>
-                      </div>
-                      <div className="p-3.5 bg-white/10 rounded-2xl border border-white/15">
-                        <span className="text-xl font-bold font-serif-heading text-[#C85A32] block">₹4,500+</span>
-                        <span className="text-xs text-emerald-200">Saved per menstruator</span>
-                      </div>
+                      {/* Each stat tile only renders when the product has a value for it */}
+                      {mainPad.lifespan?.trim() && (
+                        <div className="p-3.5 bg-white/10 rounded-2xl border border-white/15">
+                          <span className="text-xl font-bold font-serif-heading text-emerald-300 block">{mainPad.lifespan.split('|')[0]}</span>
+                          <span className="text-xs text-emerald-200">{mainPad.lifespan.split('|')[1]}</span>
+                        </div>
+                      )}
+                      {mainPad.benefit?.trim() && (
+                        <div className="p-3.5 bg-white/10 rounded-2xl border border-white/15">
+                          <span className="text-xl font-bold font-serif-heading text-[#C85A32] block">{mainPad.benefit.split('|')[0]}</span>
+                          <span className="text-xs text-emerald-200">{mainPad.benefit.split('|')[1]}</span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="pt-4 flex flex-wrap gap-4">
@@ -89,6 +97,7 @@ export const ProductsServicesPage: React.FC<ProductsServicesPageProps> = ({
                         onClick={() => {
                           setSelectedProductForBulk(mainPad.title);
                           setIsBulkOpen(true);
+                          setIsWorkshopBooking(false)
                         }}
                         className="px-7 py-3.5 rounded-xl bg-[#C85A32] hover:bg-[#B84A28] text-white font-bold text-sm shadow-xl transition-all flex items-center gap-2"
                       >
@@ -96,7 +105,8 @@ export const ProductsServicesPage: React.FC<ProductsServicesPageProps> = ({
                         <span>Order Retail / Bulk Packs</span>
                       </button>
                       <button
-                        onClick={onOpenDonate}
+                        // onClick={onOpenDonate}
+                        onClick={() => window.open(DONATION_PAYMENT_URL, "_blank", "noopener,noreferrer")}
                         className="px-6 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm border border-white/20 transition-all flex items-center gap-2"
                       >
                         <Heart className="w-4 h-4 fill-white" />
@@ -306,13 +316,15 @@ export const ProductsServicesPage: React.FC<ProductsServicesPageProps> = ({
                           onClick={() => {
                             setSelectedProductForBulk(product.title);
                             setIsBulkOpen(true);
+                            setIsWorkshopBooking(false)
                           }}
                           className="flex-1 py-2.5 rounded-xl bg-[#143D2B] hover:bg-[#1E533B] text-white font-bold text-xs transition-colors"
                         >
                           Order / Inquire
                         </button>
                         <button
-                          onClick={onOpenDonate}
+                          // onClick={onOpenDonate}
+                          onClick={() => window.open(DONATION_PAYMENT_URL, "_blank", "noopener,noreferrer")}
                           className="flex-1 py-2.5 rounded-xl border border-[#C85A32] text-[#C85A32] hover:bg-[#C85A32]/10 font-bold text-xs transition-colors"
                         >
                           Sponsor This Kit
@@ -358,7 +370,9 @@ export const ProductsServicesPage: React.FC<ProductsServicesPageProps> = ({
 
                       <button
                         onClick={() => {
-                          setSelectedProductForBulk(`Workshop Booking: ${serv.title}`);
+                          // setSelectedProductForBulk(`Workshop Booking: ${serv.title}`);
+                          setSelectedProductForBulk('ToT Training for Field Staff');
+                          setIsWorkshopBooking(true);
                           setIsBulkOpen(true);
                         }}
                         className="w-full py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B84A28] text-white text-xs font-bold transition-colors flex items-center justify-center gap-2"
@@ -418,11 +432,12 @@ export const ProductsServicesPage: React.FC<ProductsServicesPageProps> = ({
       />
 
       {/* Bulk Order Modal */}
-      <BulkOrderModal
+      {isBulkOpen && (<BulkOrderModal
         isOpen={isBulkOpen}
         onClose={() => setIsBulkOpen(false)}
         defaultItem={selectedProductForBulk}
-      />
+        lockItem={isWorkshopBooking}
+      /> )}
 
     </div>
   );

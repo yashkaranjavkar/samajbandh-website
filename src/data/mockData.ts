@@ -1291,9 +1291,9 @@ export const VIDEOS_DATA: VideoItem[] = [
 // (values taken from what was previously hard-coded in Footer / AboutPage)
 // ---------------------------------------------------------------------------
 
-// TODO: replace with the real payment-gateway link (Razorpay / UPI / etc.).
-// Until then the Donate buttons open the on-site donate section.
-export const DONATION_PAYMENT_URL = '/get-involved#donate';
+// Opens Samajbandh's donation poster (UPI QR + bank details).
+// Replace with a payment-gateway link (Razorpay etc.) once there is one.
+export const DONATION_PAYMENT_URL = '/images/brand/donation-kotak-qr.png';
 
 export const CONTACTS_INFO = {
   address: 'Samajbandh Central Office, Pune, Maharashtra 411030',

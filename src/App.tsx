@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Link, Routes, Route, useLocation } from 'react-router-dom';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
@@ -72,7 +72,7 @@ export default function App() {
   }, []);
 
   return (
-    <Router>
+    <Router basename={import.meta.env.BASE_URL}>
       <ScrollToTop />
       <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900 selection:bg-slate-900 selection:text-white font-sans antialiased">
         
@@ -175,18 +175,18 @@ export default function App() {
                     The requested page could not be located. You can explore our verified field impact or return to the homepage.
                   </p>
                   <div className="flex items-center justify-center gap-3 pt-2">
-                    <a
-                      href="/"
+                    <Link
+                      to="/"
                       className="inline-block px-6 py-3.5 bg-slate-900 text-white rounded-2xl font-bold text-xs uppercase tracking-wider hover:bg-slate-800 transition-all shadow-sm"
                     >
                       Back to Home
-                    </a>
-                    <a
-                      href="/impact"
+                    </Link>
+                    <Link
+                      to="/impact"
                       className="inline-block px-6 py-3.5 bg-white text-slate-900 border border-slate-200 rounded-2xl font-bold text-xs uppercase tracking-wider hover:bg-slate-50 transition-all"
                     >
                       View Impact
-                    </a>
+                    </Link>
                   </div>
                 </div>
               }

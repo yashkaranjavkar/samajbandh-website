@@ -7,6 +7,5 @@ coverage/
 .env*
 !.env.example
 !.env_sample
-assets/
-data/
-public/
+/assets/
+/data/
